@@ -7,7 +7,7 @@ class TextFieldExampleApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const Text('Obscured Textfield')),
+        appBar: AppBar(title: const Text('Login & Password')),
         body: const Center(child: ObscuredTextFieldSample()),
       ),
     );
@@ -24,10 +24,19 @@ class ObscuredTextFieldSample extends StatefulWidget {
 
 class _ObscuredTextFieldSampleState extends State<ObscuredTextFieldSample> {
 
-  final TextEditingController _controller = TextEditingController();
+  final TextEditingController _loginController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
-  void _printValue() {
-    print(_controller.text); // 🔥 вот тут получаем текст
+  void _printValues() {
+    print("Login: ${_loginController.text}");
+    print("Password: ${_passwordController.text}");
+  }
+
+  @override
+  void dispose() {
+    _loginController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -37,18 +46,33 @@ class _ObscuredTextFieldSampleState extends State<ObscuredTextFieldSample> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+
+          // 🔹 LOGIN
           TextField(
-            controller: _controller,
+            controller: _loginController,
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+              labelText: 'Login',
+            ),
+          ),
+
+          const SizedBox(height: 15),
+
+          // 🔹 PASSWORD
+          TextField(
+            controller: _passwordController,
             obscureText: true,
             decoration: const InputDecoration(
               border: OutlineInputBorder(),
               labelText: 'Password',
             ),
           ),
+
           const SizedBox(height: 20),
+
           ElevatedButton(
-            onPressed: _printValue,
-            child: const Text("Получить значение"),
+            onPressed: _printValues,
+            child: const Text("Получить данные"),
           )
         ],
       ),
