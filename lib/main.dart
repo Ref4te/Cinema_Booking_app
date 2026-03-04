@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../homepage/home_page.dart';
 import '../authentification/login_page.dart';
 
-void main() => runApp(TextFieldExampleApp());
+void main() => runApp(LoginPage());
 //void main() => runApp(const BottomNavigationBarExampleApp());
 
 class BottomNavigationBarExampleApp extends StatelessWidget {
