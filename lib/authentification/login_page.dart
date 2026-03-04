@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-// Убедитесь, что файл называется именно так
+import '../local_library/components.dart';
 import 'registration_page.dart';
 
 class LoginPage extends StatelessWidget {
@@ -8,68 +8,61 @@ class LoginPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Login & Password')),
-        body: const Center(child: ObscuredTextFieldSample()),
-      ),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Sign In')),
+      body: const Center(child: LoginForm()),
     );
   }
 }
 
-class ObscuredTextFieldSample extends StatefulWidget {
-  const ObscuredTextFieldSample({super.key});
+class LoginForm extends StatefulWidget {
+  const LoginForm({super.key});
 
   @override
-  State<ObscuredTextFieldSample> createState() =>
-      _ObscuredTextFieldSampleState();
+  State<LoginForm> createState() => _LoginFormState();
 }
 
-class _ObscuredTextFieldSampleState extends State<ObscuredTextFieldSample> {
-  final TextEditingController _loginController = TextEditingController();
+class _LoginFormState extends State<LoginForm> {
+  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  // ФУНКЦИЯ ПЕРЕХОДА
-  void _navigateToRegistration() {
+  void _navigateToSignUp() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        // RegistrationPage — это класс из файла registration_page.dart
-        builder: (context) => const RegistrationPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const RegistrationPage()),
     );
   }
 
-  void _handleLogin() {
-    // Ваша логика валидации...
-    print("Вход успешен ✅");
-  }
+  // --- ВОТ ЗДЕСЬ ТЕПЕРЬ ПРОВЕРКА ПОЧТЫ ---
+  void _handleSignIn() {
+    String email = _emailController.text.trim();
+    String password = _passwordController.text.trim();
 
-  Widget _buildButton({
-    required String text,
-    required Color color,
-    required VoidCallback onPressed,
-  }) {
-    return SizedBox(
-      width: double.infinity,
-      height: 50,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        onPressed: onPressed,
-        child: Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-      ),
-    );
+    if (email.isEmpty || password.isEmpty) {
+      showMessage(context, "Please fill in all fields");
+      return;
+    }
+
+    final emailRegex = RegExp(r'^[\w-\.]+@(gmail\.com|mail\.ru)$');
+    if (!emailRegex.hasMatch(email)) {
+      showMessage(context, "Only gmail.com or mail.ru allowed");
+      return;
+    }
+
+    if (password.length < 6) {
+      showMessage(context, "Password is too short");
+      return;
+    }
+
+    showMessage(context, "Sign In Success ✅", isError: false);
+
+    print("Sign In Success ✅");
+    print("Email: $email");
   }
 
   @override
   void dispose() {
-    _loginController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -81,28 +74,28 @@ class _ObscuredTextFieldSampleState extends State<ObscuredTextFieldSample> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(
-            controller: _loginController,
-            decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'Login / Email'),
+          buildTextField(
+            controller: _emailController,
+            label: 'Email',
+            formatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
           ),
-          const SizedBox(height: 15),
-          TextField(
+          buildTextField(
             controller: _passwordController,
-            obscureText: true,
-            decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'Пароль'),
+            label: 'Password',
+            isPassword: true,
+            formatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
           ),
           const SizedBox(height: 25),
-          _buildButton(
-            text: "Вход",
+          buildButton(
+            text: "Sign In",
             color: const Color(0xFFE50B14),
-            onPressed: _handleLogin,
+            onPressed: _handleSignIn, // Теперь вызывает проверку
           ),
           const SizedBox(height: 12),
-          // ВТОРАЯ КНОПКА С ФУНКЦИЕЙ ПЕРЕХОДА
-          _buildButton(
-            text: "Зарегистрироваться",
+          buildButton(
+            text: "Sign Up",
             color: Colors.black87,
-            onPressed: _navigateToRegistration, // Вызов функции перехода
+            onPressed: _navigateToSignUp,
           ),
         ],
       ),
