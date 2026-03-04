@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../local_library/components.dart';
+import '../navigation/main_navigation_screen.dart';
 //import 'login_page.dart';
 
 class RegistrationPage extends StatelessWidget {
@@ -68,6 +69,11 @@ class _SignUpFormState extends State<SignUpForm> {
 
     showMessage(context,"Sign Up Success! ✅", isError: false);
     print("User: $firstName $lastName, Email: $email");
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const MainNavigationScreen()),
+          (route) => false, // Это удалит экран логина из памяти, чтобы нельзя было вернуться назад
+    );
   }
 
   void _navigateToSignIn() {
